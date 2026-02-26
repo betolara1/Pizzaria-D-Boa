@@ -1,5 +1,38 @@
 # 🍕 Pizzaria D'Boa - Sistema de Pedidos de Pizza
 
+## 🎯 Objetivo e Problema
+
+**Objetivo:** Facilitar o processo de pedido de pizzas para clientes e otimizar a gestão interna para a pizzaria, proporcionando uma experiência digital fluida e moderna.
+
+**Problema:** O gerenciamento manual de pedidos via telefone ou mensagens muitas vezes resulta em erros de comunicação, demora no atendimento e dificuldade em rastrear o status e histórico de pedidos tanto para o cliente quanto para o estabelecimento.
+
+## 🏗️ Arquitetura do Sistema
+
+O sistema segue a arquitetura **MVT (Model-View-Template)** do Django, organizada nos seguintes módulos:
+
+```mermaid
+graph TD
+    Client((Cliente))
+    Admin((Administrador))
+    UI[Templates HTML/CSS/JS]
+    
+    subgraph DjangoApp [Aplicações Django]
+        Usuarios[Módulo de Usuários]
+        Pedidos[Módulo de Pedidos]
+        Homepage[Módulo de Homepage]
+    end
+    
+    DB[(SQLite3 DB)]
+    
+    Client --> UI
+    Admin --> UI
+    UI --> DjangoApp
+    DjangoApp --> DB
+    
+    Usuarios --- |Autenticação e Perfil| Pedidos
+    Homepage --- |Apresentação| Pedidos
+```
+
 ## 📋 Sobre o Projeto
 
 Pizzaria D'Boa é um sistema web desenvolvido em Python/Django para gerenciamento de pedidos de pizza online. O projeto oferece uma interface intuitiva para clientes realizarem seus pedidos e para a administração gerenciar o fluxo de pedidos.
@@ -79,8 +112,18 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
+### 🐳 Rodando com Docker (Recomendado)
 
-
+1. Certifique-se de ter o Docker e Docker Compose instalados.
+2. Crie um arquivo `.env` baseado no `.env.example`:
+   ```bash
+   cp .env.example .env
+   ```
+3. Suba o container:
+   ```bash
+   docker-compose up --build
+   ```
+4. O sistema estará disponível em `http://localhost:8000`.
 
 ## 💻 Funcionalidades
 
@@ -99,6 +142,30 @@ python manage.py runserver
 - Controle de usuários
 - Relatórios e estatísticas
 
+
+## 📲 Exemplos de Request/Response
+
+### 🔑 Autenticação (Login)
+**Endpoint:** `/usuarios/login/` (POST)
+- **Request Body:**
+  ```json
+  {
+    "username": "joao_silva",
+    "senha": "minhasenha123"
+  }
+  ```
+- **Response:** Redirecionamento para a Home em caso de sucesso ou mensagem de erro em `messages`.
+
+### 🍕 Criar Pedido
+**Endpoint:** `/pedidos/fecharpedido/` (POST)
+- **Request Body (Form Data):**
+  ```yaml
+  tamanho: "G"
+  sabores: [1, 3] # IDs dos sabores: Calabresa, Marguerita
+  observacao: "Sem cebola"
+  entregasim: "on"
+  ```
+- **Response:** Redirecionamento para `/pedidos/pedido/` com mensagem de sucesso.
 
 ## 📱 Módulos Principais
 
